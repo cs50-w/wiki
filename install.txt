@@ -1,0 +1,12 @@
+pour initialiser un projet avec git
+aller dans le repertoire et tapez
+git init
+puis utiliser le desktop pour dire add
+
+python -m venv venv
+venv\Scripts\activate
+
+python -m pip install django markdown2
+python -m pip freeze > requirements.txt
+
+python manage.py runserver
