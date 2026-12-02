@@ -9,4 +9,7 @@ venv\Scripts\activate
 python -m pip install django markdown2
 python -m pip freeze > requirements.txt
 
+or
+python -m pip install -r requirements.txt
+
 python manage.py runserver
