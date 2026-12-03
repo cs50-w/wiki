@@ -1,0 +1,16 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}
+    Encyclopedia
+{% endblock %}
+
+{% block body %}
+    <h1>{{matching_entries|length}} results containing [<b>{{query}}</b>]:</h1>
+
+    <ul>
+        {% for entry in matching_entries %}
+            <li><a href="{% url 'encyclopedia:entry' entry_title=entry %}">{{entry}}</a></li>
+        {% endfor %}
+    </ul>
+
+{% endblock %}
