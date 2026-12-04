@@ -12,15 +12,15 @@
         <div class="row">
             <div class="sidebar col-lg-2 col-md-3">
                 <h2>Wiki</h2>
-                <form action="{% url 'encyclopedia:search' %}" method="post">
+                <form action="{% url 'encyclopedia:index' %}" method="post">
                     {% csrf_token %} 
-                    <input class="search" type="text" name="q" placeholder="Search Encyclopedia">
+                    {{ search_form }}
                 </form>
                 <div>
                     <a href="{% url 'encyclopedia:index' %}">Home</a>
                 </div>
                 <div>
-                    Create New Page
+                   <a href="{% url 'encyclopedia:create' %}">Create New Page</a>
                 </div>
                 <div>
                     Random Page
@@ -36,3 +36,7 @@
 
     </body>
 </html>
+<--- Bootstrap JS and dependencies -->
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>

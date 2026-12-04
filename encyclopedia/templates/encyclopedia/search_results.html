@@ -5,7 +5,7 @@
 {% endblock %}
 
 {% block body %}
-    <h1>{{matching_entries|length}} results containing [<b>{{query}}</b>]:</h1>
+    <h1>{{matching_entries|length}} possible results containing [<b>{{query}}</b>]:</h1>
 
     <ul>
         {% for entry in matching_entries %}

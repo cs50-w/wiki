@@ -1,0 +1,58 @@
+{% extends "encyclopedia/layout.html" %}
+
+{% block title %}
+    Encyclopedia
+{% endblock %}
+
+{% block body %}
+    <div class="container my-4">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h4 class="card-title mb-0">Create New Page</h2>
+            </div>
+            <form method="post">    
+                 {% csrf_token %}
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="{{ create_entry_form.title.id_for_label }}" class="form-label">{{ create_entry_form.title.label_tag }}</label>
+                        {{ create_entry_form.title }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ create_entry_form.content.id_for_label }}" class="form-label">{{ create_entry_form.content.label_tag }}</label>
+                        {{ create_entry_form.content }}
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent d-flex justify-content-between">
+                    <button type="submit" name="action" value="create" style="width: 120px;" class="btn btn-primary">Create</button>
+                    <button type="button" style="width: 120px;" class="btn btn-primary" data-toggle="modal" data-target="#cancelModal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <p id="demo"></p>
+    
+
+<!-- Cancel confirmation modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1" role="dialog" aria-labelledby="cancelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cancelModalLabel">Discard changes?</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                Anything you've typed on this page will be lost.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Keep editing</button>
+                <a href="{% url 'encyclopedia:index' %}" class="btn btn-danger">Discard</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+

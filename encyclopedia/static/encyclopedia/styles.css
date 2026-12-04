@@ -28,7 +28,7 @@ textarea {
 }
 
 .sidebar {
-    background-color: #f0f0f0;
+    background-color: #0f0f0f;
     height: 100vh;
     padding: 20px;
 }
@@ -36,3 +36,4 @@ textarea {
 .sidebar h2 {
     margin-top: 5px;
 }
+
