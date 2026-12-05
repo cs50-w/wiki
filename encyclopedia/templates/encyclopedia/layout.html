@@ -64,6 +64,37 @@
         var button = $(event.relatedTarget);   // the button that was clicked in the form
         var question  = button.data('question');     // reads data-title
         var url    = button.data('url');       // reads data-url
+        
+        var modal = $(this);
+
+        question = button.data('question').split('|').forEach(function(line,i) {
+            //modal.find('.modal-entry-title2').append($('<p>').text(line));
+            if (i>0) {
+                modal.find('.modal-entry-title2').append($('<br>'));
+            }
+            modal.find('.modal-entry-title2').append(document.createTextNode(line));
+            
+            
+          
+            
+         
+        });
+        //modal.find('.modal-entry-title2').text(question);
+        //modal.find('.modal-entry-title2').empty();
+        //modal.find('.modal-entry-title2').append($('<p>').text("<br>question"));
+        //modal.find('.modal-entry-title2').append($('<br>'));
+         //modal.find('.modal-entry-title2').append($('<br>'));
+        //modal.find('.modal-entry-title2').append(document.createTextNode("   ddd"));
+        modal.find('.modal-confirm-link').attr('href', url);
+    });
+</script>
+
+<!-- Custom JS for modal handling  must be placed after Bootstrap JS -->
+<script>
+    $('#confirmModal_old').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget);   // the button that was clicked in the form
+        var question  = button.data('question');     // reads data-title
+        var url    = button.data('url');       // reads data-url
 
         var modal = $(this);
         modal.find('.modal-entry-title2').text(question);
