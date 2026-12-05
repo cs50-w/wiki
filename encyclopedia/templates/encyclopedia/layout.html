@@ -33,10 +33,40 @@
                 {% endblock %}
             </div>
         </div>
-
     </body>
+    
+    <div class="modal fade" id="confirmModal" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <span class="modal-entry-title2"></span>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
+                    <a href="#" class="btn btn-danger modal-confirm-link">Yes</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </html>
-<--- Bootstrap JS and dependencies -->
+<!-- Bootstrap JS and dependencies -->
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
+
+<!-- Custom JS for modal handling  must be placed after Bootstrap JS -->
+<script>
+    $('#confirmModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget);   // the button that was clicked in the form
+        var question  = button.data('question');     // reads data-title
+        var url    = button.data('url');       // reads data-url
+
+        var modal = $(this);
+        modal.find('.modal-entry-title2').text(question);
+        modal.find('.modal-confirm-link').attr('href', url);
+    });
+</script>
