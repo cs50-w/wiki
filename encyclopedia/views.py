@@ -2,6 +2,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import render
 from django import forms
 from django.urls import reverse
+from django.contrib import messages 
 import markdown2
 
 from . import util
@@ -23,6 +24,11 @@ class create_entry_form(forms.Form):
              label='Content')  
 
 def index(request):
+    # messages.success(request, "Welcome to the Wiki!")
+    # messages.info(request, "This is an informational message.")
+    # messages.error(request, "This is an error message.")
+    # messages.warning(request, "This is a warning message.")
+
     list_entries = util.list_entries()
     if request.method == "POST":
         form = search_form(request.POST)
@@ -51,14 +57,15 @@ def index(request):
 def entry(request, entry_title):
     entry_markdown = util.get_entry(entry_title)
     if entry_markdown is None:
+        print(f"entry: entry '{entry_title}' not found")
+        messages.error(request, "That page does not exist.zzzzzzzzzzzzzzzzzz")
+        print(f"entry: entry '{entry_title}' not found, redirecting to error page")
         return render(request, "encyclopedia/MsgErrorPageNotFound.html", {
             "entry_title": entry_title,
             "search_form": search_form()
         })
     else:
         entry_html   = markdown2.markdown(entry_markdown)
-        print(entry_markdown)
-        print(entry_html)
         return render(request, "encyclopedia/entry.html", {
             "entry_title": entry_title,
             "entry_html": entry_html,
@@ -75,13 +82,15 @@ def create_entry(request):
                 title = form.cleaned_data['title']
                 content = form.cleaned_data['content']
                 if util.get_entry(title) is not None:
-                    return render(request, "encyclopedia/MsgErrorPageAlreadyExists.html", {
-                        "entry_title": title,
-                        "search_form": search_form()
+                    messages.error(request, f"An entry with the title [{title}] already exists.")
+                    return render(request, "encyclopedia/create_entry.html", {
+                                "create_entry_form": form,
+                                "search_form": search_form()
                     })
                 else:
                     util.save_entry(title, content)
-                    return HttpResponseRedirect(reverse("encyclopedia:entry", args=[title]))
+                    messages.success(request, f"Entry created successfully: [{title}]")
+                    return HttpResponseRedirect(reverse("encyclopedia:create"))
     else:
         return render(request, "encyclopedia/create_entry.html", {
             "create_entry_form": create_entry_form(),

@@ -3,6 +3,9 @@
 {% block title %}
     Message - Error - Page Not Found
 {% endblock %}
+    {% for message in messages %}
+        <p>{{ message }}</p>
+    {% endfor %}
 
 {% block body %}
     <h1>Sorry!</h1>

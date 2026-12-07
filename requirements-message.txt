@@ -1,0 +1,93 @@
+
+django boothstrap 4 dispay a modal message when a page open if only there is a message.  Must tke into consideraion error message and information messages
+
+Deciding whether code goes inline or in a file
+Use Django’s messages framework, render the Bootstrap modal only when there are messages, and open it with JavaScript when the page loads. Each message gets a colour that matches its level.
+
+1. settings.py: map Django’s levels to Bootstrap classes
+Django labels error messages error, but Bootstrap 4 calls that colour danger, so map it:
+
+python
+from django.contrib.messages import constants as messages
+
+MESSAGE_TAGS = {
+    messages.DEBUG: 'secondary',
+    messages.INFO: 'info',
+    messages.SUCCESS: 'success',
+    messages.WARNING: 'warning',
+    messages.ERROR: 'danger',
+}
+Also make sure 'django.contrib.messages.context_processors.messages' is in TEMPLATES['OPTIONS']['context_processors']. Django includes it by default.
+
+2. views.py: add messages as usual
+python
+from django.contrib import messages
+from django.shortcuts import redirect
+
+def save_item(request):
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Item saved.")
+        messages.info(request, "You can edit it later from your profile.")
+    else:
+        messages.error(request, "There was a problem with your form.")
+    return redirect("index")
+3. layout.html: the modal, rendered only if there are messages
+Put this near the end of <body>, after jQuery, Popper and bootstrap.js load:
+
+html
+{% if messages %}
+<div class="modal fade" id="messagesModal" tabindex="-1" role="dialog"
+     aria-labelledby="messagesModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header" id="messagesModalHeader">
+        <h5 class="modal-title" id="messagesModalTitle">Notification</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.level_tag }} mb-2" role="alert">
+            {% if message.level == DEFAULT_MESSAGE_LEVELS.ERROR %}
+              <strong>Error:</strong>
+            {% elif message.level == DEFAULT_MESSAGE_LEVELS.INFO %}
+              <strong>Info:</strong>
+            {% endif %}
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  $(function () {
+    // If any message is an error, colour the header red and change the title
+    if ($('#messagesModal .alert-danger').length) {
+      $('#messagesModalHeader').addClass('bg-danger text-white');
+      $('#messagesModalTitle').text('Error');
+    } else {
+      $('#messagesModalHeader').addClass('bg-info text-white');
+    }
+    $('#messagesModal').modal('show');
+  });
+</script>
+{% endif %}
+How it works
+No message, no modal. The {% if messages %} check means the modal and its script aren’t in the page at all when there’s nothing to show.
+Each level gets its own colour. message.level_tag comes out as danger, info, success and so on, so each message is a Bootstrap alert in the right colour. If you used message.tags instead, any extra_tags you set would end up in the class name too.
+Errors take priority. If one error is mixed in with info messages, the whole modal header turns red.
+Each message shows once. Looping over messages marks them as read, so they won’t show up again on the next page.
+The order of scripts matters. Bootstrap 4 needs jQuery. If .modal('show') does nothing, make sure this block comes after the <script> tags for jQuery and bootstrap.bundle.min.js.
+Auto mode is now the default. Claude may act without asking, but Auto mode’s check will block actions it flags as risky. To have Claude ask before acting, set a tool to “Always ask” in connector settings. You can switch to Manual permissions at any time. Learn more.
+
+
+
+Claude is AI and can make mistakes.
+Claude finished the response
