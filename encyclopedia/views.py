@@ -1,6 +1,6 @@
 from asyncio.log import logger
 
-from django.http import HttpResponseRedirect
+from django.http import HttpResponseRedirect, request
 from django.shortcuts import redirect, render
 from django import forms
 from django.urls import reverse
@@ -114,9 +114,10 @@ def create_entry(request):
 
 def edit_entry(request, entry_title):
     if request.method == "POST":
+        #must used initial for disable field oherwise it will be empty and not valid
+        form = edit_entry_form(request.POST, initial={'title': entry_title})
         try :
             if request.POST.get("action") == "save":
-                form = edit_entry_form(request.POST)#, initial={'title': entry_title})
                 if form.is_valid():
                     title = form.cleaned_data['title']
                     content = form.cleaned_data['content']  
@@ -124,21 +125,17 @@ def edit_entry(request, entry_title):
                     messages.success(request, f"Entry updated successfully: [{title}]")
                     return HttpResponseRedirect(reverse("encyclopedia:entry", args=[title]))
                 else:
-                    print("POST data:", request.POST)
-                    print("Errors:", form.errors.as_json())
-                    #messages.error(request, "Invalid form data.")
-                    return render(request, "encyclopedia/edit_entry.html", {
-                        "edit_entry_form": form,
-                        "search_form": search_form()
-            })
-
+                    # form.add_error implicitely adds the error to the form and will be displayed in the template
+                    form.add_error(None, "Form is not valid. Please correct the errors and try again")
             else:
-                raise Exception(f"Invalid action : [{request.POST.get('action')}] {entry_title}")   
+                form.add_error (None, f"Invalid action : [{request.POST.get('action')}]")  
         except Exception as e:
-            #logger.exception("Unexpected error while saving item")
-            messages.error(request, f"An unexpected error occurred:\n{e}\nREQUEST is : [{request}]")
+            form.add_error(None, f"Exception occurred: {e}")
 
-        return HttpResponseRedirect(reverse("encyclopedia:index"))
+        return render(request, "encyclopedia/edit_entry.html", {
+                                     "edit_entry_form": form,
+                                     "search_form": search_form()
+        })  
     else:
         entry_markdown = util.get_entry(entry_title)
         if entry_markdown is None:
