@@ -44,7 +44,7 @@
 <div class="modal fade" id="confirmDeleteModalZ2" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered" role="document">
     <div class="modal-content">
-      <form method="post" action="{% url 'encyclopedia:delete' entry_title %}">
+      <form method="post" id="confirmForm" action="">
         {% csrf_token %}
         <div class="modal-header bg-danger text-white">
           <h5 class="modal-title">Confirm delete</h5>
