@@ -19,6 +19,14 @@
                         data-toggle="modal" data-target="#confirmDeleteModal">
                     Delete
                 </button>
+                <button type="button" class="btn btn-danger btn-sm"
+                        data-toggle="modal" data-target="#confirmDeleteModalZ2"
+                        data-url="{% url 'encyclopedia:delete' entry_title%}"
+                        data-title="Delete entry"
+                        data-message="Delete [{{ entry_title }}]? This cannot be undone."
+                        data-ok-label="Delete">
+                    Deleted
+                </button>
             </div>
         </div>
         <div class="card-body">
@@ -27,26 +35,11 @@
     </div>
 </div>
 
-<!-- Delete confirmation modal (Bootstrap 4) -->
-<div class="modal fade" id="confirmDeleteModal" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <form method="post" action="{% url 'encyclopedia:delete' entry_title %}">
-        {% csrf_token %}
-        <div class="modal-header bg-danger text-white">
-          <h5 class="modal-title">Confirm delete</h5>
-          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
-        </div>
-        <div class="modal-body">
-          Are you sure you want to delete <strong>{{ entry_title }}</strong>?<br>
-          This cannot be undone.
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-danger">Delete</button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
+
+
+
+
+
+
+
 {% endblock %}

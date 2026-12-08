@@ -1,0 +1,127 @@
+<!-- Confirm Cancel Modal -->
+<div class="modal fade" id="confirmCancelModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirm</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <span class="modal-entry-question"></span>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
+                <a href="#" class="btn btn-danger modal-confirm-link">Yes</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm Cancel Modal -->
+<!-- Each | in the question will be replaced with a line break -->
+<script>
+    $('#confirmCancelModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget);    // the button that was clicked in the form
+        var question = button.data('question');     // reads the question
+        var url_yes = button.data('url_yes');       // reads data-url for yes
+        
+        var modal = $(this);
+
+        question.split('|').forEach(function(line,cnt_line) {
+            if (cnt_line>0) {
+                modal.find('.modal-entry-question').append($('<br>'));
+            }
+            modal.find('.modal-entry-question').append(document.createTextNode(line));
+
+        });
+        modal.find('.modal-confirm-link').attr('href', url_yes);
+    });
+</script>
+
+
+<!-- Delete confirmation modal (Bootstrap 4) -->
+<!-- Delete confirmation modal (Bootstrap 4) -->
+<div class="modal fade" id="confirmDeleteModalZ2" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'encyclopedia:delete' entry_title %}">
+        {% csrf_token %}
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">Confirm delete</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete <strong>{{ entry_title }}</strong>?<br>
+          This cannot be undone.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+    $('#confirmDeleteModalZ2').on('show.bs.modal', function (event) {
+        const btn = $(event.relatedTarget);   // the button that opened the modal
+        $('#confirmForm').attr('action', btn.data('url'));
+        $('#confirmTitle').text(btn.data('title') || 'Confirmzz');
+        $('#confirmMessage').text(btn.data('message') || 'Are you surezz?');
+        $('#confirmOk').text(btn.data('ok-label') || 'OK');
+    });
+</script>
+
+
+<div class="modal fade" id="confirmDeletelModalZ" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <form method="post" id="confirmForm" action="">
+                {% csrf_token %}
+
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="confirmTitle">Confirm</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body" id="confirmMessage">Are you sure?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger" id="confirmOk">OK</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $('#confirmDeleteModalZ').on('show.bs.modal', function (event) {
+        const btn = $(event.relatedTarget);   // the button that opened the modal
+        $('#confirmForm').attr('action', btn.data('url'));
+        $('#confirmTitle').text(btn.data('title') || 'Confirmzz');
+        $('#confirmMessage').text(btn.data('message') || 'Are you surezz?');
+        $('#confirmOk').text(btn.data('ok-label') || 'OK');
+    });
+</script>
+
+<!-- Delete confirmation modal (Bootstrap 4) -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <form method="post" action="{% url 'encyclopedia:delete' entry_title %}">
+        {% csrf_token %}
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title">Confirm delete</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete <strong>{{ entry_title }}</strong>?<br>
+          This cannot be undone.
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

@@ -7,7 +7,13 @@
         <title>{% block title %}{% endblock %}</title>
         <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css" integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
         <link href="{% static 'encyclopedia/styles.css' %}" rel="stylesheet">
+
+        <!-- Bootstrap JS and dependencies -->
+        <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+        <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
     </head>
+
     <body>
         <div class="row">
             <div class="sidebar col-lg-2 col-md-3">
@@ -33,52 +39,13 @@
                 {% endblock %}
             </div>
         </div>
+        <!-- Reusable confirmation modal (data-url / data-pk buttons) -->
+        {% include "encyclopedia/confirm_cancel_modal.html" %}
     </body>
     <!---->
-    <div class="modal fade" id="confirmCancelModal" tabindex="-1" role="dialog" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Confirm</h5>
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
-                </div>
-                <div class="modal-body">
-                    <span class="modal-entry-question"></span>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
-                    <a href="#" class="btn btn-danger modal-confirm-link">Yes</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    <!-- Bootstrap JS and dependencies -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
+
 
 <!-- Custom JS for modal handling  must be placed after Bootstrap JS -->
-<!-- Confirm Modal cancel -->
-<!-- Each | in the question will be replaced with a line break -->
-<script>
-    $('#confirmCancelModal').on('show.bs.modal', function (event) {
-        var button = $(event.relatedTarget);    // the button that was clicked in the form
-        var question = button.data('question');     // reads the question
-        var url_yes = button.data('url_yes');       // reads data-url for yes
-        
-        var modal = $(this);
-
-        question.split('|').forEach(function(line,cnt_line) {
-            //modal.find('.modal-entry-title2').append($('<p>').text(line));
-            if (cnt_line>0) {
-                modal.find('.modal-entry-question').append($('<br>'));
-            }
-            modal.find('.modal-entry-question').append(document.createTextNode(line));
-   
-        });
-        modal.find('.modal-confirm-link').attr('href', url_yes);
-    });
-</script>
 
 <!-- Messages Modal -->
 {% if messages %}
