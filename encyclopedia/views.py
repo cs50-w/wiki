@@ -84,32 +84,33 @@ def entry(request, entry_title):
 
 def create_entry(request):
     if request.method == "POST":
+        form = create_entry_form(request.POST)
         try :
             if request.POST.get("action") == "create":
-                form = create_entry_form(request.POST)
                 if form.is_valid():
                     title = form.cleaned_data['title']
                     content = form.cleaned_data['content']
                     if util.get_entry(title) is not None:
-                        messages.error(request, f"An entry with the title [{title}] already exists.")
-                        return render(request, "encyclopedia/create_entry.html", {
-                                    "create_entry_form": form,
-                                    "search_form": search_form()
-                        })
+                        form.add_error('title', f"An entry with the title [{title}] already exists.")   
                     else:
                         util.save_entry(title, content)
                         messages.success(request, f"Entry created successfully: [{title}]")
                         return HttpResponseRedirect(reverse("encyclopedia:entry", args=[title]))
+                else:
+                    # form.add_error implicitely adds the error to the form and will be displayed in the template
+                    form.add_error(None, "Form is not valid. Please correct the errors and try again")
+            else:
+                form.add_error (None, f"Invalid action : [{request.POST.get('action')}]")  
         except Exception as e:
             #logger.exception("Unexpected error while saving item")
-            messages.error(request, f"An unexpected error occurred: {e}  REQUEST IS { request}")
-
-        return HttpResponseRedirect(reverse("encyclopedia:index"))
+            form.add_error(None, f"Exception occurred: {e}")
     else:
-        return render(request, "encyclopedia/create_entry.html", {
-            "create_entry_form": create_entry_form(),
-            "search_form": search_form()
-        })
+        form = create_entry_form()
+
+    return render(request, "encyclopedia/create_entry.html", {
+                                     "create_entry_form": form,
+                                     "search_form": search_form()
+    })
 
 
 def edit_entry(request, entry_title):
@@ -132,10 +133,6 @@ def edit_entry(request, entry_title):
         except Exception as e:
             form.add_error(None, f"Exception occurred: {e}")
 
-        return render(request, "encyclopedia/edit_entry.html", {
-                                     "edit_entry_form": form,
-                                     "search_form": search_form()
-        })  
     else:
         entry_markdown = util.get_entry(entry_title)
         if entry_markdown is None:
@@ -143,12 +140,13 @@ def edit_entry(request, entry_title):
             return HttpResponseRedirect(reverse("encyclopedia:index"))
         else :
             form = edit_entry_form(initial={'title': entry_title, 'content': entry_markdown})
-            return render(request, "encyclopedia/edit_entry.html", {
-                "edit_entry_form": form,
-                "search_form": search_form()
-            })
+            
+    return render(request, "encyclopedia/edit_entry.html", {
+                                "edit_entry_form": form,
+                                "search_form": search_form()
+    })  
 
 def random_entry(request):
-    listOfEntries = util.list_entries()
-    n = random.randint(0,len(listOfEntries)-1)
-    return entry(request, listOfEntries[n])
+    list_of_entries = util.list_entries()
+    n = random.randint(0,len(list_of_entries)-1)
+    return entry(request, list_of_entries[n])
