@@ -16,16 +16,12 @@
 
                 <!-- Delete: opens the confirmation modal -->
                 <button type="button" class="btn btn-danger btn-sm" style="width: 120px;"
-                        data-toggle="modal" data-target="#confirmDeleteModal">
-                    Delete
-                </button>
-                <button type="button" class="btn btn-danger btn-sm"
                         data-toggle="modal" data-target="#confirmDeleteModalZ2"
                         data-url="{% url 'encyclopedia:delete' entry_title%}"
                         data-title="Confirm Delete Entry"
-                        data-message="Are you sure you want to delete [{{ entry_title }}]?\n|This cannot be undone."
+                        data-message="Are you sure you want to delete [{{ entry_title }}]?\nThis cannot be undone."
                         data-ok-label="Delete">
-                    Deleted
+                    Delete
                 </button>
             </div>
         </div>
@@ -34,12 +30,4 @@
         </div>
     </div>
 </div>
-
-
-
-
-
-
-
-
 {% endblock %}
