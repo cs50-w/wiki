@@ -8,7 +8,7 @@
     <div class="container my-4">
         <div class="card shadow-sm">
             <div class="card-header">
-                <h4 class="card-title mb-0">Edit Page</h2>
+                <h4 class="card-title mb-0">Edit Page</h4>
             </div>
             <form method="post">    
                  {% csrf_token %}
@@ -41,8 +41,8 @@
                     <button type="button" style="width: 120px;" class="btn btn-danger"
                         data-toggle="modal"
                         data-target="#confirmCancelModal"
-                        data-question="Anything you've entered on this page will be lost.|Are you sure you want to cancel ?"
-                        data-url_yes="{% url 'encyclopedia:index' %}">
+                        data-cancel_message="Anything you've entered on this page will be lost.\nAre you sure you want to cancel ?"
+                        data-cancel_url="{% url 'encyclopedia:index' %}">
                         Cancel
                     </button>
                 </div>

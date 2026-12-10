@@ -1,41 +1,36 @@
-<!-- Confirm Cancel Modal -->
+<!-- Cancel confirmation modal (Bootstrap 4) -->
 <div class="modal fade" id="confirmCancelModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirm</h5>
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="confirmTitle">Confirm Cancel-Someone has forget to initialize the title tag</h5>
+                <buton type="button" class="close text-white" data-dismiss="modal">&times;</button>
             </div>
-            <div class="modal-body">
-                <span class="modal-entry-question"></span>
-            </div>
+            <div class="modal-body" id="confirmMessage"></div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
-                <a href="#" class="btn btn-danger modal-confirm-link">Yes</a>
+                <a href="#" class="btn btn-danger cancelUrlLink">Yes</a>
             </div>
         </div>
     </div>
 </div>
-
-<!-- Confirm Cancel Modal -->
-<!-- Each | in the question will be replaced with a line break -->
+<!-- Cancel confirmation modal (Bootstrap 4) -->
 <script>
     $('#confirmCancelModal').on('show.bs.modal', function (event) {
-        var button = $(event.relatedTarget);    // the button that was clicked in the form
-        var question = button.data('question');     // reads the question
-        var url_yes = button.data('url_yes');       // reads data-url for yes
-        
-        var modal = $(this);
+        const button = $(event.relatedTarget);    // the button that was clicked in the form
+        const modal = $(this);
+    
+        const cancel_url = button.data('cancel_url');   // reads data-url for cancel
+        const message = button.data('cancel_message') || 'Are you sure you want to cancel this entry?';
 
-        question.split('|').forEach(function(line,cnt_line) {
-            if (cnt_line>0) {
-                modal.find('.modal-entry-question').append($('<br>'));
-            }
-            modal.find('.modal-entry-question').append(document.createTextNode(line));
+        // Escape HTML first, then turn every \n into <br>
+        const safe = $('<div>').text(String(message)).html();
+        const messageWithBreaks = safe
+            .replace(/\\r\\n|\\n/g, '<br>')    // literal "\n" typed in data-message
+            .replace(/\r\n|\r|\n/g, '<br>');   // real line breaks
 
-        });
-        modal.find('.modal-confirm-link').attr('href', url_yes);
+        modal.find('#confirmTitle').text(button.data('title') || 'Confirm Cancel');
+        modal.find('#confirmMessage').html(messageWithBreaks);
+        modal.find('.cancelUrlLink').attr('href', cancel_url);
     });
 </script>
-
-

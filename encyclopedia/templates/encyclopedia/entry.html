@@ -17,12 +17,11 @@
                 <!-- Delete: opens the confirmation modal -->
                 <button type="button" class="btn btn-danger btn-sm" style="width: 120px;"
                         data-toggle="modal" data-target="#confirmDeleteModal"
-                        data-url="{% url 'encyclopedia:delete' entry_title%}"
-                        data-title="Confirm Delete Entry"
-                        data-message="Are you sure you want to delete [{{ entry_title }}]?\nThis cannot be undone."
-                        data-ok-label="Delete">
+                        data-delete_url="{% url 'encyclopedia:delete' entry_title%}"
+                        data-delete_title="Confirm Delete Entry"
+                        data-delete_message="Are you sure you want to delete [{{ entry_title }}]?\nThis cannot be undone.">
                     Delete
-                </button>
+                </button>   
             </div>
         </div>
         <div class="card-body">

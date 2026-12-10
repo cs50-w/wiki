@@ -140,7 +140,7 @@ def edit_entry(request, entry_title):
             return HttpResponseRedirect(reverse("encyclopedia:index"))
         else :
             form = edit_entry_form(initial={'title': entry_title, 'content': entry_markdown})
-            
+
     return render(request, "encyclopedia/edit_entry.html", {
                                 "edit_entry_form": form,
                                 "search_form": search_form()
@@ -150,3 +150,21 @@ def random_entry(request):
     list_of_entries = util.list_entries()
     n = random.randint(0,len(list_of_entries)-1)
     return entry(request, list_of_entries[n])
+
+
+def delete_entry(request, entry_title):
+    pk = entry_title
+    if not pk:
+        messages.error(request, "No entry specified.")
+        return redirect("encyclopedia:index")
+
+    filename = f"entries/{pk}.md"
+    try:
+        if default_storage.exists(filename):
+            default_storage.delete(filename)
+            messages.success(request, f"Entry deleted: [{pk}]")
+        else:
+            messages.error(request, f"Entry not found: [{pk}]")
+    except Exception as e:
+        messages.error(request, f"Could not delete [{pk}]: {e}")
+    return redirect("encyclopedia:index")
