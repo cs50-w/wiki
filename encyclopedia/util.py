@@ -35,3 +35,28 @@ def get_entry(title):
         return f.read().decode("utf-8")
     except FileNotFoundError:
         return None
+
+def entry_exists(title, case_sensitive=True):
+    """
+    Checks if an encyclopedia entry exists by its title.
+    If case_sensitive is True, the check is case-sensitive.
+    If case_sensitive is False, the check is case-insensitive.
+    Returns True if the entry exists, False otherwise.
+    """
+    entries = list_entries()
+    if case_sensitive:
+        return title in entries
+    else:
+        return title.lower() in (entry.lower() for entry in entries)
+
+
+def delete_entry(title):
+    """
+    Deletes an encyclopedia entry by its title. If no such
+    entry exists, the function does nothing.
+    """
+    filename = f"entries/{title}.md"
+    if default_storage.exists(filename):
+        default_storage.delete(filename)
+    else:
+        raise FileNotFoundError(f"File '{filename}' does not exist and cannot be deleted.") 

@@ -1,5 +1,5 @@
 from asyncio.log import logger
-
+from django.views.decorators.http import require_POST
 from django.http import HttpResponseRedirect, request
 from django.shortcuts import redirect, render
 from django import forms
@@ -69,11 +69,9 @@ def index(request):
 
 def entry(request, entry_title):
     entry_markdown = util.get_entry(entry_title)
-    if entry_markdown is None:
-        return render(request, "encyclopedia/MsgErrorPageNotFound.html", {
-            "entry_title": entry_title,
-            "search_form": search_form()
-        })
+    if (not util.entry_exists(entry_title, case_sensitive=True)) or (entry_markdown is None):
+        messages.error(request, f"Entry [{entry_title}] does not exist.")
+        return HttpResponseRedirect(reverse("encyclopedia:index"))
     else:
         entry_html   = markdown2.markdown(entry_markdown)
         return render(request, "encyclopedia/entry.html", {
@@ -90,8 +88,8 @@ def create_entry(request):
                 if form.is_valid():
                     title = form.cleaned_data['title']
                     content = form.cleaned_data['content']
-                    if util.get_entry(title) is not None:
-                        form.add_error('title', f"An entry with the title [{title}] already exists.")   
+                    if (util.entry_exists(title, case_sensitive=False)) or (util.get_entry(title) is not None):
+                        form.add_error('title', f"An entry with the title [{title}] already exists.")
                     else:
                         util.save_entry(title, content)
                         messages.success(request, f"Entry created successfully: [{title}]")
@@ -111,7 +109,6 @@ def create_entry(request):
                                      "create_entry_form": form,
                                      "search_form": search_form()
     })
-
 
 def edit_entry(request, entry_title):
     if request.method == "POST":
@@ -151,20 +148,19 @@ def random_entry(request):
     n = random.randint(0,len(list_of_entries)-1)
     return entry(request, list_of_entries[n])
 
-
+"""@require_POST"""
 def delete_entry(request, entry_title):
-    pk = entry_title
-    if not pk:
-        messages.error(request, "No entry specified.")
-        return redirect("encyclopedia:index")
-
-    filename = f"entries/{pk}.md"
-    try:
-        if default_storage.exists(filename):
-            default_storage.delete(filename)
-            messages.success(request, f"Entry deleted: [{pk}]")
-        else:
-            messages.error(request, f"Entry not found: [{pk}]")
-    except Exception as e:
-        messages.error(request, f"Could not delete [{pk}]: {e}")
-    return redirect("encyclopedia:index")
+    print(request.POST.get("action"))
+    if request.method == "POST":
+       
+        if (not util.entry_exists(entry_title, case_sensitive=True)) or (util.get_entry(entry_title) is None):
+            messages.error(request, f"Entry [{entry_title}] does not exist.")
+        else :
+            try:
+                util.delete_entry(entry_title)
+                messages.success(request, f"Entry deleted successfully: [{entry_title}]")
+            except Exception as e:
+                messages.error(request, f"Could not delete [{entry_title}]: {e}")
+    else:
+        messages.error(request, f"Invalid request method: {request.method}. Only POST requests are allowed for deleting entries.")
+    return HttpResponseRedirect(reverse("encyclopedia:index"))
