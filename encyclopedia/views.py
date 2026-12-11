@@ -144,9 +144,11 @@ def edit_entry(request, entry_title):
     })  
 
 def random_entry(request):
-    list_of_entries = util.list_entries()
-    n = random.randint(0,len(list_of_entries)-1)
-    return entry(request, list_of_entries[n])
+    entries = util.list_entries()
+    if not entries:
+        messages.error(request, "The encyclopedia has no entries yet.")
+        return redirect("encyclopedia:index")
+    return redirect("encyclopedia:entry", random.choice(entries))
 
 """@require_POST"""
 def delete_entry(request, entry_title):
