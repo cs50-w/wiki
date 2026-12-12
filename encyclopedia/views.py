@@ -1,147 +1,194 @@
-from asyncio.log import logger
-from django.views.decorators.http import require_POST
-from django.http import HttpResponseRedirect, request
-from django.shortcuts import redirect, render
-from django import forms
-from django.urls import reverse
-from django.contrib import messages 
-from django.views.generic import edit
-import markdown2
+import logging
 import random
+
+import markdown2
+from django import forms
+from django.contrib import messages
+from django.core.validators import RegexValidator
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from . import util
 
-class search_form(forms.Form):
-    query = forms.CharField(widget=forms.TextInput(attrs={'class': 'search', 'placeholder': 'Search Encyclopedia'}), label='')
+logger = logging.getLogger(__name__)
 
-class create_entry_form(forms.Form):
-    title = forms.CharField(
+
+# --------------------------------------------------------------------------
+# Forms
+# --------------------------------------------------------------------------
+
+title_validator = RegexValidator(
+    r"^[\w\s\-]+$",
+    "Titles may only contain letters, numbers, spaces and hyphens.",
+)
+
+
+class SearchForm(forms.Form):
+    query = forms.CharField(
+        label="",
         widget=forms.TextInput(attrs={
-            'class': 'form-control', 
-            'placeholder': 'Title'
-            }), 
-        label='Title')
-    content = forms.CharField(
-        widget=forms.Textarea(attrs={
-            'class': 'form-control', 
-            'placeholder': 'Content (use markdown syntax)'}),
-        label='Content')  
-    
-class edit_entry_form(forms.Form):
+            "class": "search",
+            "placeholder": "Search Encyclopedia",
+        }),
+    )
+
+
+class CreateEntryForm(forms.Form):
     title = forms.CharField(
+        label="Title",
+        max_length=100,
+        validators=[title_validator],
         widget=forms.TextInput(attrs={
-            'class': 'form-control', 
-            'placeholder': 'Title'
-            }), 
-        label='Title',
-        disabled=True)
+            "class": "form-control",
+            "placeholder": "Title",
+        }),
+    )
     content = forms.CharField(
+        label="Content",
         widget=forms.Textarea(attrs={
-            'class': 'form-control', 
-            'placeholder': 'Content (use markdown syntax)'}),
-        label='Content')  
+            "class": "form-control",
+            "placeholder": "Content (use markdown syntax)",
+        }),
+    )
+
+
+class EditEntryForm(CreateEntryForm):
+    """Same fields as CreateEntryForm, but the title cannot be changed."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # A disabled field ignores POSTed data and uses `initial` instead,
+        # so callers must always pass initial={"title": ...}.
+        self.fields["title"].disabled = True
+
+
+# --------------------------------------------------------------------------
+# Helpers
+# --------------------------------------------------------------------------
+
+def find_title(title):
+    """Return the stored title matching `title` (case-insensitive), or None."""
+    wanted = title.strip().lower()
+    for existing in util.list_entries():
+        if existing.lower() == wanted:
+            return existing
+    return None
+
+
+def render_page(request, template, context=None, status=200):
+    """Render a template with the search form, which every page needs."""
+    context = dict(context or {})
+    context.setdefault("search_form", SearchForm())
+    return render(request, template, context, status=status)
+
+
+# --------------------------------------------------------------------------
+# Views
+# --------------------------------------------------------------------------
 
 def index(request):
-    list_entries = util.list_entries()
+    entries = util.list_entries()
+
     if request.method == "POST":
-        form = search_form(request.POST)
+        form = SearchForm(request.POST)
         if form.is_valid():
-            query = form.cleaned_data['query']
-            query_normalized = query.lower().strip()
-            matching_entries = []
-            for a_entry in list_entries:
-                a_entry_normalized = a_entry.lower().strip()
-                if query_normalized == a_entry_normalized:
-                    return HttpResponseRedirect(reverse("encyclopedia:entry", args=[a_entry])) 
-                elif query_normalized in a_entry_normalized:
-                    matching_entries.append(a_entry)
-                    
-            return render(request, "encyclopedia/search_results.html", {
+            query = form.cleaned_data["query"].strip()
+            query_lower = query.lower()
+
+            matches = []
+            for title in entries:
+                if title.lower() == query_lower:
+                    return redirect("encyclopedia:entry", title)
+                if query_lower in title.lower():
+                    matches.append(title)
+
+            return render_page(request, "encyclopedia/search_results.html", {
                 "query": query,
-                "matching_entries": matching_entries,
-                "search_form": search_form()
+                "matching_entries": matches,
             })
-    else:
-        return render(request, "encyclopedia/index.html", {
-            "entries": list_entries,
-            "search_form": search_form()
+
+        # Empty or invalid search: fall back to the index, keeping the errors.
+        return render_page(request, "encyclopedia/index.html", {
+            "entries": entries,
+            "search_form": form,
         })
 
+    return render_page(request, "encyclopedia/index.html", {"entries": entries})
+
+
 def entry(request, entry_title):
-    entry_markdown = util.get_entry(entry_title)
-    if (not util.entry_exists(entry_title, case_sensitive=True)) or (entry_markdown is None):
+    title = find_title(entry_title)
+    if title is None:
         messages.error(request, f"Entry [{entry_title}] does not exist.")
-        return HttpResponseRedirect(reverse("encyclopedia:index"))
-    else:
-        entry_html   = markdown2.markdown(entry_markdown)
-        return render(request, "encyclopedia/entry.html", {
-            "entry_title": entry_title,
-            "entry_html": entry_html,
-            "search_form": search_form()
-        })  
+        return redirect("encyclopedia:index")
+
+    # Send /wiki/python to /wiki/Python so the URL shows the real title.
+    if title != entry_title:
+        return redirect("encyclopedia:entry", title)
+
+    entry_markdown = util.get_entry(title)
+    # safe_mode="escape" stops raw HTML/<script> in an entry from running.
+    entry_html = markdown2.markdown(entry_markdown, safe_mode="escape")
+
+    return render_page(request, "encyclopedia/entry.html", {
+        "entry_title": title,
+        "entry_html": entry_html,
+    })
+
 
 def create_entry(request):
     if request.method == "POST":
-        form = create_entry_form(request.POST)
-        try :
-            if request.POST.get("action") == "create":
-                if form.is_valid():
-                    title = form.cleaned_data['title']
-                    content = form.cleaned_data['content']
-                    if (util.entry_exists(title, case_sensitive=False)) or (util.get_entry(title) is not None):
-                        form.add_error('title', f"An entry with the title [{title}] already exists.")
-                    else:
-                        util.save_entry(title, content)
-                        messages.success(request, f"Entry created successfully: [{title}]")
-                        return HttpResponseRedirect(reverse("encyclopedia:entry", args=[title]))
-                else:
-                    # form.add_error implicitely adds the error to the form and will be displayed in the template
-                    form.add_error(None, "Form is not valid. Please correct the errors and try again")
-            else:
-                form.add_error (None, f"Invalid action : [{request.POST.get('action')}]")  
-        except Exception as e:
-            #logger.exception("Unexpected error while saving item")
-            form.add_error(None, f"Exception occurred: {e}")
-    else:
-        form = create_entry_form()
+        form = CreateEntryForm(request.POST)
+        if form.is_valid():
+            title = form.cleaned_data["title"]
+            content = form.cleaned_data["content"]
 
-    return render(request, "encyclopedia/create_entry.html", {
-                                     "create_entry_form": form,
-                                     "search_form": search_form()
+            if find_title(title) is not None:
+                form.add_error("title", f"An entry with the title [{title}] already exists.")
+            else:
+                try:
+                    util.save_entry(title, content)
+                except OSError:
+                    logger.exception("Could not save entry %r", title)
+                    form.add_error(None, "The entry could not be saved. Please try again.")
+                else:
+                    messages.success(request, f"Entry created successfully: [{title}]")
+                    return redirect("encyclopedia:entry", title)
+    else:
+        form = CreateEntryForm()
+
+    return render_page(request, "encyclopedia/create_entry.html", {
+        "create_entry_form": form,
     })
 
+
 def edit_entry(request, entry_title):
+    title = find_title(entry_title)
+    if title is None:
+        messages.error(request, f"Entry [{entry_title}] does not exist.")
+        return redirect("encyclopedia:index")
+
     if request.method == "POST":
-        #must used initial for disable field oherwise it will be empty and not valid
-        form = edit_entry_form(request.POST, initial={'title': entry_title})
-        try :
-            if request.POST.get("action") == "save":
-                if form.is_valid():
-                    title = form.cleaned_data['title']
-                    content = form.cleaned_data['content']  
-                    util.save_entry(title, content)
-                    messages.success(request, f"Entry updated successfully: [{title}]")
-                    return HttpResponseRedirect(reverse("encyclopedia:entry", args=[title]))
-                else:
-                    # form.add_error implicitely adds the error to the form and will be displayed in the template
-                    form.add_error(None, "Form is not valid. Please correct the errors and try again")
+        form = EditEntryForm(request.POST, initial={"title": title})
+        if form.is_valid():
+            try:
+                util.save_entry(title, form.cleaned_data["content"])
+            except OSError:
+                logger.exception("Could not update entry %r", title)
+                form.add_error(None, "The entry could not be saved. Please try again.")
             else:
-                form.add_error (None, f"Invalid action : [{request.POST.get('action')}]")  
-        except Exception as e:
-            form.add_error(None, f"Exception occurred: {e}")
-
+                messages.success(request, f"Entry updated successfully: [{title}]")
+                return redirect("encyclopedia:entry", title)
     else:
-        entry_markdown = util.get_entry(entry_title)
-        if entry_markdown is None:
-            messages.error(request, f"Entry [{entry_title}] does not exist.")
-            return HttpResponseRedirect(reverse("encyclopedia:index"))
-        else :
-            form = edit_entry_form(initial={'title': entry_title, 'content': entry_markdown})
+        form = EditEntryForm(initial={
+            "title": title,
+            "content": util.get_entry(title),
+        })
 
-    return render(request, "encyclopedia/edit_entry.html", {
-                                "edit_entry_form": form,
-                                "search_form": search_form()
-    })  
+    return render_page(request, "encyclopedia/edit_entry.html", {
+        "edit_entry_form": form,
+    })
+
 
 def random_entry(request):
     entries = util.list_entries()
@@ -150,19 +197,20 @@ def random_entry(request):
         return redirect("encyclopedia:index")
     return redirect("encyclopedia:entry", random.choice(entries))
 
-"""@require_POST"""
+
+@require_POST
 def delete_entry(request, entry_title):
-    print(request.POST.get("action"))
-    if request.method == "POST":
-       
-        if (not util.entry_exists(entry_title, case_sensitive=True)) or (util.get_entry(entry_title) is None):
-            messages.error(request, f"Entry [{entry_title}] does not exist.")
-        else :
-            try:
-                util.delete_entry(entry_title)
-                messages.success(request, f"Entry deleted successfully: [{entry_title}]")
-            except Exception as e:
-                messages.error(request, f"Could not delete [{entry_title}]: {e}")
+    title = find_title(entry_title)
+    if title is None:
+        messages.error(request, f"Entry [{entry_title}] does not exist.")
+        return redirect("encyclopedia:index")
+
+    try:
+        util.delete_entry(title)
+    except OSError:
+        logger.exception("Could not delete entry %r", title)
+        messages.error(request, f"Could not delete [{title}].")
     else:
-        messages.error(request, f"Invalid request method: {request.method}. Only POST requests are allowed for deleting entries.")
-    return HttpResponseRedirect(reverse("encyclopedia:index"))
+        messages.success(request, f"Entry deleted successfully: [{title}]")
+
+    return redirect("encyclopedia:index")
