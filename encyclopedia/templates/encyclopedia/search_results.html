@@ -1,16 +1,22 @@
 {% extends "encyclopedia/layout.html" %}
 
-{% block title %}
-    Encyclopedia
-{% endblock %}
+{% block title %}Search: {{ query }}{% endblock %}
 
 {% block body %}
-    <h1>{{matching_entries|length}} possible results containing [<b>{{query}}</b>]:</h1>
+    <h1>Search results</h1>
 
-    <ul>
-        {% for entry in matching_entries %}
-            <li><a href="{% url 'encyclopedia:entry' entry_title=entry %}">{{entry}}</a></li>
-        {% endfor %}
-    </ul>
-
+    {% if matching_entries %}
+        <p>
+            {{ matching_entries|length }} page{{ matching_entries|pluralize }}
+            containing <em>“{{ query }}”</em>:
+        </p>
+        <ul>
+            {% for entry in matching_entries %}
+                <li><a href="{% url 'encyclopedia:entry' entry %}">{{ entry }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No pages contain <em>“{{ query }}”</em>.</p>
+        <p><a href="{% url 'encyclopedia:create' %}">Create a new page</a></p>
+    {% endif %}
 {% endblock %}

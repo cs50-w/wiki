@@ -1,16 +1,13 @@
 {% extends "encyclopedia/layout.html" %}
 
-{% block title %}
-    Encyclopedia
-{% endblock %}
-
 {% block body %}
     <h1>All Pages</h1>
 
     <ul>
         {% for entry in entries %}
-            <li><a href="{% url 'encyclopedia:entry' entry_title=entry %}">{{entry}}</a></li>
+            <li><a href="{% url 'encyclopedia:entry' entry %}">{{ entry }}</a></li>
+        {% empty %}
+            <li>No pages yet. <a href="{% url 'encyclopedia:create' %}">Create the first one</a>.</li>
         {% endfor %}
     </ul>
-
 {% endblock %}

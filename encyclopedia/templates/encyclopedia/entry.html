@@ -1,8 +1,6 @@
 {% extends "encyclopedia/layout.html" %}
 
-{% block title %}
-    {{ entry_title }}
-{% endblock %}
+{% block title %}{{ entry_title }}{% endblock %}
 
 {% block body %}
 <div class="container my-4">
@@ -14,7 +12,7 @@
                 <a href="{% url 'encyclopedia:edit' entry_title %}"
                    class="btn btn-primary btn-sm" style="width: 120px;">Edit</a>
 
-                <!-- Delete: opens the confirmation modal -->
+                {# Opens the confirmation modal, which must POST to delete_url with a CSRF token #}
                 <button type="button" class="btn btn-danger btn-sm" style="width: 120px;"
                         data-toggle="modal" data-target="#confirmDeleteModal"
                         data-delete_url="{% url 'encyclopedia:delete' entry_title%}"
