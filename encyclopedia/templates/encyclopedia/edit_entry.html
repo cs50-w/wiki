@@ -1,52 +1,49 @@
 {% extends "encyclopedia/layout.html" %}
 
-{% block title %}
-    Encyclopedia
-{% endblock %}
+{% block title %}{{ entry_title }}{% endblock %}
 
 {% block body %}
-    <div class="container my-4">
-        <div class="card shadow-sm">
-            <div class="card-header">
-                <h4 class="card-title mb-0">Edit Page</h4>
-            </div>
-            <form method="post">    
-                 {% csrf_token %}
-                <div class="card-body">
-                    {% if edit_entry_form.non_field_errors %}
-                        <div class="alert alert-danger">
-                            {% for error in edit_entry_form.non_field_errors %}
-                                {{ error }}<br>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
+<div class="card shadow-sm my-4">
 
-                    <div class="mb-3">
-                        <label for="{{ edit_entry_form.title.id_for_label }}" class="form-label">{{ edit_entry_form.title.label_tag }}</label>
-                        {{ edit_entry_form.title }}
-                        {% for error in edit_entry_form.title.errors %}
-                            <div class="invalid-feedback d-block">{{ error }}</div>
-                        {% endfor %}
-                    </div>
-                    <div class="mb-3">
-                        <label for="{{ edit_entry_form.content.id_for_label }}" class="form-label">{{ edit_entry_form.content.label_tag }}</label>
-                        {{ edit_entry_form.content }}
-                        {% for error in edit_entry_form.content.errors %}
-                            <div class="invalid-feedback d-block">{{ error }}</div>
-                        {% endfor %}
-                    </div>
-                </div>
-                <div class="card-footer bg-transparent d-flex justify-content-between">
-                    <button type="submit" name="action" value="save" style="width: 120px;" class="btn btn-primary">Save</button>
-                    <button type="button" style="width: 120px;" class="btn btn-danger"
-                        data-toggle="modal"
-                        data-target="#confirmCancelModal"
-                        data-cancel_message="Anything you've entered on this page will be lost.&#10Are you sure you want to cancel ?"
-                        data-cancel_url="{% url 'encyclopedia:index' %}">
-                        Cancel
-                    </button>
-                </div>
-            </form>
-        </div>
+    <div class="card-header">
+        <h4 class="card-title mb-0">Edit Page</h4>
     </div>
+    <form method="post">    
+            {% csrf_token %}
+        <div class="card-body">
+            {% if edit_entry_form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {% for error in edit_entry_form.non_field_errors %}
+                        {{ error }}<br>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label for="{{ edit_entry_form.title.id_for_label }}" class="form-label">{{ edit_entry_form.title.label_tag }}</label>
+                {{ edit_entry_form.title }}
+                {% for error in edit_entry_form.title.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+            <div class="mb-3">
+                <label for="{{ edit_entry_form.content.id_for_label }}" class="form-label">{{ edit_entry_form.content.label_tag }}</label>
+                {{ edit_entry_form.content }}
+                {% for error in edit_entry_form.content.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card-footer bg-transparent d-flex justify-content-between">
+            <button type="submit" name="action" value="save" style="width: 120px;" class="btn btn-primary">Save</button>
+            <button type="button" style="width: 120px;" class="btn btn-danger"
+                data-toggle="modal"
+                data-target="#confirmCancelModal"
+                data-cancel_message="Anything you've entered on this page will be lost.&#10;Are you sure you want to cancel ?"
+                data-cancel_url="{% url 'encyclopedia:index' %}">
+                Cancel
+            </button>
+        </div>
+    </form>
+</div>
 {% endblock %}

@@ -3,28 +3,26 @@
 {% block title %}{{ entry_title }}{% endblock %}
 
 {% block body %}
-<div class="container my-4">
-    <div class="card shadow-sm">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h4 class="card-title mb-0">{{ entry_title }}</h4>
-            <div>
-                <!-- Edit: a simple GET link -->
-                <a href="{% url 'encyclopedia:edit' entry_title %}"
-                   class="btn btn-primary btn-sm" style="width: 120px;">Edit</a>
+<div class="card shadow-sm my-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h4 class="card-title mb-0">{{ entry_title }}</h4>
+        <div>
+            <!-- Edit: a simple GET link -->
+            <a href="{% url 'encyclopedia:edit' entry_title %}"
+            class="btn btn-primary btn-sm" style="width: 120px;">Edit</a>
 
-                {# Opens the confirmation modal, which must POST to delete_url with a CSRF token #}
-                <button type="button" class="btn btn-danger btn-sm" style="width: 120px;"
-                        data-toggle="modal" data-target="#confirmDeleteModal"
-                        data-delete_url="{% url 'encyclopedia:delete' entry_title %}"
-                        data-delete_title="Confirm Delete Entry"
-                        data-delete_message="Are you sure you want to delete [{{ entry_title }}]?&#10This cannot be undone.">
-                    Delete
-                </button>   
-            </div>
+            {# Opens the confirmation modal, which must POST to delete_url with a CSRF token #}
+            <button type="button" class="btn btn-danger btn-sm" style="width: 120px;"
+                    data-toggle="modal" data-target="#confirmDeleteModal"
+                    data-delete_url="{% url 'encyclopedia:delete' entry_title %}"
+                    data-delete_title="Confirm Delete Entry"
+                    data-delete_message="Are you sure you want to delete [{{ entry_title }}]?&#10;This cannot be undone.">
+                Delete
+            </button>   
         </div>
-        <div class="card-body">
-            {{ entry_html|safe }}
-        </div>
+    </div>
+    <div class="card-body">
+        {{ entry_html|safe }}
     </div>
 </div>
 {% endblock %}
