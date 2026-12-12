@@ -21,10 +21,10 @@
         const modal = $(this);
     
         const cancel_url = button.data('cancel_url');   // reads data-url for cancel
-        const message = button.data('cancel_message') || 'Are you sure you want to cancel this entry?';
+        const message = button.data('cancel-message') || 'Are you sure you want to cancel this entry?';
 
-        modal.find('#confirmTitle').text(button.data('title') || 'Confirm Cancel');
+        modal.find('#confirmTitle').text(button.data('cancel-title') || 'Confirm Cancel');
         modal.find('#confirmMessage').html(message);
-        modal.find('.cancelUrlLink').attr('href', cancel_url);
+        modal.find('.cancelUrlLink').attr('href', button.data('cancel-url'));
     });
 </script>

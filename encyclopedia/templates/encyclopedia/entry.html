@@ -14,9 +14,9 @@
             {# Opens the confirmation modal, which must POST to delete_url with a CSRF token #}
             <button type="button" class="btn btn-danger btn-sm" style="width: 120px;"
                     data-toggle="modal" data-target="#confirmDeleteModal"
-                    data-delete_url="{% url 'encyclopedia:delete' entry_title %}"
-                    data-delete_title="Confirm Delete Entry"
-                    data-delete_message="Are you sure you want to delete [{{ entry_title }}]?&#10;This cannot be undone.">
+                    data-delete-url="{% url 'encyclopedia:delete' entry_title %}"
+                    data-delete-title="Confirm Delete Entry"
+                    data-delete-message="Are you sure you want to delete [{{ entry_title }}]?&#10;This cannot be undone.">
                 Delete
             </button>   
         </div>
