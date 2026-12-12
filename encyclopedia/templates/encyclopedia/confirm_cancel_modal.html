@@ -23,14 +23,8 @@
         const cancel_url = button.data('cancel_url');   // reads data-url for cancel
         const message = button.data('cancel_message') || 'Are you sure you want to cancel this entry?';
 
-        // Escape HTML first, then turn every \n into <br>
-        const safe = $('<div>').text(String(message)).html();
-        const messageWithBreaks = safe
-            .replace(/\\r\\n|\\n/g, '<br>')    // literal "\n" typed in data-message
-            .replace(/\r\n|\r|\n/g, '<br>');   // real line breaks
-
         modal.find('#confirmTitle').text(button.data('title') || 'Confirm Cancel');
-        modal.find('#confirmMessage').html(messageWithBreaks);
+        modal.find('#confirmMessage').html(message);
         modal.find('.cancelUrlLink').attr('href', cancel_url);
     });
 </script>

@@ -24,15 +24,9 @@
         const modal = $(this);
         const message = btn.data('delete_message') || 'Are you sure you want to delete this entry?';
 
-        // Escape HTML first, then turn every \n into <br>
-        const safe = $('<div>').text(String(message)).html();
-        const withBreaks = safe
-            .replace(/\\r\\n|\\n/g, '<br>')    // literal "\n" typed in data-message
-            .replace(/\r\n|\r|\n/g, '<br>');   // real line breaks
-
         modal.find('#confirmForm').attr('action', btn.data('delete_url'));
         modal.find('#confirmTitle').text(btn.data('delete_title') || 'Confirm Delete');
-        modal.find('#confirmMessage').html(withBreaks);
+        modal.find('#confirmMessage').text(message);
         modal.find('#confirmButtonDelete').text(btn.data('delete_button_label') || 'Delete');
     });
 </script>
