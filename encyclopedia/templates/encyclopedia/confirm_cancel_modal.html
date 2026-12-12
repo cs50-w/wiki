@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
                 <h5 class="modal-title" id="confirmTitle">Confirm Cancel-Someone has forget to initialize the title tag</h5>
-                <buton type="button" class="close text-white" data-dismiss="modal">&times;</button>
+                <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
             </div>
             <div class="modal-body" style="white-space: pre-line" id="confirmMessage"></div>
             <div class="modal-footer">
@@ -20,7 +20,7 @@
         const button = $(event.relatedTarget);    // the button that was clicked in the form
         const modal = $(this);
     
-        const cancel_url = button.data('cancel_url');   // reads data-url for cancel
+        const cancel_url = button.data('cancel-url');   // reads data-url for cancel
         const message = button.data('cancel-message') || 'Are you sure you want to cancel this entry?';
 
         modal.find('#confirmTitle').text(button.data('cancel-title') || 'Confirm Cancel');
