@@ -181,7 +181,7 @@ def edit_entry(request, entry_title):
                 return redirect("encyclopedia:entry", title)
     else:
         form = EditEntryForm(initial={
-            "title": title,
+            "entry_title": title,
             "content": util.get_entry(title),
         })
 

@@ -9,7 +9,7 @@
         <h4 class="card-title mb-0">Edit Page</h4>
     </div>
     <form method="post">    
-            {% csrf_token %}
+        {% csrf_token %}
         <div class="card-body">
             {% if edit_entry_form.non_field_errors %}
                 <div class="alert alert-danger">
